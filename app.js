@@ -1,90 +1,21 @@
-/* === 1. REST-READY STORE & DEMO SEEDS === */
-const STORE_KEY = "careveyor_submissions_v1";
+/* === 1. REST API CLIENT (Bun + SQLite Backend) === */
 const AUTO_GREEN_REPLY =
   "Automated Care Reply: Thank you for checking in today. Your answers look reassuring right now. Even though no issues were detected, a nurse will still review your check-in to make sure you remain in proper care.";
 
-const seedData = () => {
-  const t = Date.now();
-  return [
-    {
-      id: "demo_red", email: "amara.patel@example.com", language: "en",
-      createdAt: new Date(t - 15 * 60000).toISOString(), priority: "red",
-      intake: { delivery: "C-section", feeding: "Breastfeeding / Pumping", stage: "Under 2 weeks" },
-      scores: { pain: 4, healing: 2, epds: 11, gad7: 6 },
-      redFlags: ["Heavy postpartum bleeding", "Fever ≥ 38°C / 100.4°F", "High pain (4/5)"],
-      amberFlags: ["Possible C-section incision signs", "Elevated EPDS (11/30)"],
-      flagged: [
-        { q: "Is your bleeding heavier than what you were told to expect?", a: "Yes", s: "red" },
-        { q: "Do you have a fever (38°C / 100.4°F or higher) or chills?", a: "Yes", s: "red" },
-        { q: "Pain scale (0–5)", a: "4 / 5", s: "red" },
-        { q: "C-section incision redness/heat/swelling?", a: "Yes", s: "amber" }
-      ],
-      notes: "Left side of C-section scar feels warm and pink since last night.",
-      summary: "Urgent: Heavy postpartum bleeding, Fever ≥ 38°C, High pain (4/5). Follow-up: Possible C-section incision signs, Elevated EPDS (11/30).",
-      appointment: null, replies: []
-    },
-    {
-      id: "demo_amber", email: "sophie.tremblay@example.com", language: "fr",
-      createdAt: new Date(t - 50 * 60000).toISOString(), priority: "amber",
-      intake: { delivery: "Vaginal birth", feeding: "Combination", stage: "2 to 6 weeks" },
-      scores: { pain: 3, healing: 2, epds: 8, gad7: 7 },
-      redFlags: [], amberFlags: ["Not eating/drinking regularly", "Needs follow-up visit", "Elevated GAD-7 (7)"],
-      flagged: [
-        { q: "Are you eating and drinking regularly?", a: "No", s: "amber" },
-        { q: "Do you have the follow-up appointments you need?", a: "No", s: "amber" },
-        { q: "Healing scale (0–5)", a: "2 / 5", s: "amber" }
-      ],
-      notes: "Hard to find time to eat during cluster feeds and forgot to book my 6-week visit.",
-      summary: "Follow-up: Not eating/drinking regularly, Needs follow-up visit, Elevated GAD-7 (7).",
-      appointment: null, replies: []
-    },
-    {
-      id: "demo_green", email: "maya.chen@example.com", language: "en",
-      createdAt: new Date(t - 95 * 60000).toISOString(), priority: "green",
-      intake: { delivery: "Vaginal birth", feeding: "Formula", stage: "2 to 6 weeks" },
-      scores: { pain: 1, healing: 5, epds: 3, gad7: 1 },
-      redFlags: [], amberFlags: [], flagged: [],
-      notes: "Sleeping in shifts with my partner has helped a lot.",
-      summary: "No warning flags detected; routine recovery check-in.",
-      appointment: null,
-      replies: [{ text: AUTO_GREEN_REPLY, to: "maya.chen@example.com", auto: true }]
-    }
-  ];
-};
-
-const loadAll = () => {
-  const raw = localStorage.getItem(STORE_KEY);
-  if (raw) return JSON.parse(raw);
-  const seeds = seedData();
-  localStorage.setItem(STORE_KEY, JSON.stringify(seeds));
-  return seeds;
-};
-const saveAll = (list) => localStorage.setItem(STORE_KEY, JSON.stringify(list));
+const req = (url, method = "GET", body) =>
+  fetch(url, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined
+  }).then((r) => r.json());
 
 const api = {
-  async submitSurvey(sub) { const all = loadAll(); all.push(sub); saveAll(all); },
-  async getQueue() {
-    const w = { red: 3, amber: 2, green: 1 };
-    return loadAll().sort((a, b) => w[b.priority] - w[a.priority] || new Date(b.createdAt) - new Date(a.createdAt));
-  },
-  async reply(id, text, escalate = false) {
-    const all = loadAll(), item = all.find((x) => x.id === id);
-    if (!item) return;
-    if (escalate) {
-      item.priority = "red";
-      item.flagged.unshift({ q: "Nurse Clinical Review", a: "Manually escalated to Urgent", s: "red" });
-    }
-    if (text) item.replies.push({ text, to: item.email, auto: false });
-    saveAll(all);
-  },
-  async book(id, data) {
-    const all = loadAll(), item = all.find((x) => x.id === id);
-    if (!item) return;
-    item.appointment = { ref: `HOSP-${Math.floor(1000 + Math.random() * 9000)}`, ...data };
-    saveAll(all);
-    return item.appointment;
-  },
-  async reset() { saveAll(seedData()); }
+  register: (email, password, language) => req("/api/patients", "POST", { email, password, language }),
+  submitSurvey: (sub) => req("/api/submissions", "POST", sub),
+  getQueue: () => req("/api/submissions"),
+  reply: (id, text, escalate = false) => req(`/api/submissions/${id}/reply`, "POST", { text, escalate }),
+  book: (id, data) => req(`/api/submissions/${id}/book`, "POST", data),
+  reset: () => req("/api/reset", "POST")
 };
 
 /* === 2. ADAPTIVE SURVEY QUESTIONS (Full 10-Item Unmodified EPDS + GAD-7) === */
@@ -489,13 +420,15 @@ $("btn-admin-autologin").onclick = () => {
 $("btn-lang-continue").onclick = () => showScreen("screen-account");
 $("btn-back-lang").onclick = () => showScreen("screen-language");
 
-$("account-form").onsubmit = (e) => {
+$("account-form").onsubmit = async (e) => {
   e.preventDefault();
   const em = $("email").value.trim(), pw = $("password").value, cf = $("confirm-password").value, err = $("account-error");
   if (!em.includes("@")) { err.textContent = "Enter a valid email address."; err.hidden = false; return; }
   if (pw.length < 6) { err.textContent = "Password must be at least 6 characters."; err.hidden = false; return; }
   if (pw !== cf) { err.textContent = "Passwords do not match."; err.hidden = false; return; }
-  err.hidden = true; startSurveyAs(em);
+  err.hidden = true;
+  await api.register(em, pw, getLang());
+  startSurveyAs(em);
 };
 
 $("btn-prev-q").onclick = () => { if (state.idx > 0) { state.idx--; renderQuestion(); } };
