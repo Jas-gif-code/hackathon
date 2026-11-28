@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-icon" aria-hidden="true">🌿</span>
-      <span class="brand-name" data-i18n="appTitle">Postpartum Care</span>
+      <span class="brand-name">Postpartum Care</span>
     </div>
     <nav class="mode-switch" aria-label="Portal switch">
       <button id="btn-patient-mode" class="tab-btn active" type="button">Patient</button>
@@ -25,7 +25,7 @@
   <!-- ================= PATIENT PORTAL ================= -->
   <main id="patient-portal" class="container">
 
-<!-- Step 1: Language Picker (Google Auto Translate) -->
+    <!-- Step 1: Language Picker (Google Auto Translate) -->
     <section id="screen-language" class="card screen active">
       <div class="screen-icon" aria-hidden="true">🌐</div>
       <h1>Welcome</h1>
@@ -48,32 +48,32 @@
     <!-- Step 2: Account Creation -->
     <section id="screen-account" class="card screen">
       <div class="screen-icon" aria-hidden="true">🔐</div>
-      <h1 data-i18n="accountHeading">Create Your Account</h1>
-      <p class="subtitle" data-i18n="accountSub">
+      <h1>Create Your Account</h1>
+      <p class="subtitle">
         Your nurse will send follow-up replies directly to this email.
       </p>
 
       <form id="account-form" novalidate>
         <div class="form-group">
-          <label for="email" data-i18n="emailLabel">Email Address</label>
+          <label for="email">Email Address</label>
           <input id="email" type="email" required placeholder="you@example.com" autocomplete="email" />
         </div>
 
         <div class="form-group">
-          <label for="password" data-i18n="passwordLabel">Password</label>
+          <label for="password">Password</label>
           <input id="password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
         </div>
 
         <div class="form-group">
-          <label for="confirm-password" data-i18n="confirmPasswordLabel">Retype Password</label>
+          <label for="confirm-password">Retype Password</label>
           <input id="confirm-password" type="password" required minlength="6" placeholder="Retype your password" autocomplete="new-password" />
         </div>
 
         <p id="account-error" class="error-text" role="alert" hidden></p>
 
         <div class="btn-row">
-          <button id="btn-back-lang" class="btn btn-secondary" type="button" data-i18n="back">Back</button>
-          <button class="btn btn-primary" type="submit" data-i18n="continue">Continue</button>
+          <button id="btn-back-lang" class="btn btn-secondary" type="button">Back</button>
+          <button class="btn btn-primary" type="submit">Continue</button>
         </div>
       </form>
     </section>
@@ -96,8 +96,14 @@
       <p id="survey-error" class="error-text" role="alert" hidden></p>
 
       <div class="btn-row">
-        <button id="btn-prev-q" class="btn btn-secondary" type="button" data-i18n="back">Back</button>
-        <button id="btn-next-q" class="btn btn-primary" type="button" data-i18n="next">Next</button>
+        <button id="btn-prev-q" class="btn btn-secondary" type="button">Back</button>
+        <button id="btn-next-q" class="btn btn-primary" type="button">Next</button>
+      </div>
+
+      <div class="demo-bar">
+        <button id="btn-demo-fill" class="btn-demo" type="button">
+          ⚡ Demo: Fast-Forward to Final Step
+        </button>
       </div>
     </section>
 
@@ -108,33 +114,31 @@
       <p id="complete-message" class="subtitle"></p>
 
       <div id="complete-alert-box" class="alert-box" hidden>
-        <strong>Please reach out for immediate support:</strong>
-        <p>For your safety, please contact your clinician, local postpartum helpline, or emergency services right away. Your nurse team has also flagged your check-in as top priority.</p>
+        <strong id="complete-alert-heading">Please reach out for immediate support:</strong>
+        <p id="complete-alert-body"></p>
       </div>
 
       <div class="summary-preview">
         <h3>What happens next</h3>
-        <p>A medical practitioner will review your check-in and send any follow-up report directly to <strong id="confirm-email"></strong>.</p>
+        <p>
+          A medical practitioner will review your check-in and send any follow-up report directly to
+          <strong id="confirm-email" class="notranslate"></strong>.
+        </p>
       </div>
 
       <button id="btn-start-over" class="btn btn-secondary" type="button">Start New Check-In</button>
     </section>
   </main>
 
-  <!-- Calm Red-Flag Safety Modal -->
+  <!-- Context-Aware Safety & Gentle Reminder Modal -->
   <div id="safety-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="safety-modal-title">
-    <div class="modal-card">
-      <div class="screen-icon" aria-hidden="true">🤝</div>
+    <div id="safety-modal-card" class="modal-card">
+      <div id="safety-modal-icon" class="screen-icon" aria-hidden="true">🤝</div>
       <h2 id="safety-modal-title">Your Safety Comes First</h2>
-      <p id="safety-modal-text">
-        Thank you for sharing this with us. Based on your answer, it would be in your best safety to contact a clinician, your maternity unit, or a local crisis/helpline right away.
-      </p>
-      <div class="helpline-box">
-        <p><strong>Emergency:</strong> Call 911 (or your local emergency number)</p>
-        <p><strong>24/7 Support:</strong> Call or text 988 (Suicide Crisis Helpline) or contact your on-call obstetric clinic</p>
-      </div>
+      <p id="safety-modal-text"></p>
+      <div id="safety-helpline-box" class="helpline-box"></div>
       <button id="btn-close-modal" class="btn btn-primary" type="button">
-        I Understand — Continue Sharing With My Nurse
+        Continue
       </button>
     </div>
   </div>
@@ -146,16 +150,22 @@
         <h1>Nurse Triage Queue</h1>
         <p class="subtitle">Sorted automatically by urgency (Red / Urgent on top).</p>
       </div>
-      <div class="filter-group">
-        <button class="filter-btn active" data-filter="all" type="button">All</button>
-        <button class="filter-btn" data-filter="red" type="button">🔴 Red / Urgent</button>
-        <button class="filter-btn" data-filter="amber" type="button">🟡 Follow-Up</button>
-        <button class="filter-btn" data-filter="green" type="button">🟢 Routine</button>
+      <div class="dashboard-controls">
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all" type="button">All</button>
+          <button class="filter-btn" data-filter="red" type="button">🔴 Red / Urgent</button>
+          <button class="filter-btn" data-filter="amber" type="button">🟡 Follow-Up</button>
+          <button class="filter-btn" data-filter="green" type="button">🟢 Routine</button>
+        </div>
+        <button id="btn-reset-demo" class="btn btn-secondary btn-small" type="button">
+          Reset Demo Queue
+        </button>
       </div>
     </section>
 
     <div id="triage-list" class="triage-list"></div>
   </main>
+
   <script>
     function googleTranslateElementInit() {
       new google.translate.TranslateElement(
@@ -171,5 +181,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-
-  

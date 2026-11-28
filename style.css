@@ -29,6 +29,12 @@ body {
   color: var(--text);
   line-height: 1.55;
   min-height: 100vh;
+  top: 0 !important;
+}
+
+iframe.goog-te-banner-frame,
+iframe.VIpgJd-ZVi9od-ORHb-OEVmcd {
+  display: none !important;
 }
 
 /* Header */
@@ -91,7 +97,7 @@ body {
 }
 
 .container.wide {
-  max-width: 960px;
+  max-width: 980px;
 }
 
 .card {
@@ -112,7 +118,7 @@ body {
 
 .screen-icon,
 .question-symbol {
-  font-size: 2.4rem;
+  font-size: 2.3rem;
   margin-bottom: 10px;
 }
 
@@ -122,7 +128,7 @@ h1 {
 }
 
 h2 {
-  font-size: 1.3rem;
+  font-size: 1.28rem;
   margin-bottom: 8px;
 }
 
@@ -133,7 +139,7 @@ h2 {
   font-size: 0.96rem;
 }
 
-/* Language Picker (Google Translate Widget) */
+/* Google Translate Language Picker */
 .translate-wrapper {
   background: var(--bg);
   border: 1.5px solid var(--border);
@@ -148,7 +154,6 @@ h2 {
   margin-bottom: 8px;
 }
 
-/* Hide extra Google text while keeping the native dropdown crisp & mobile-friendly */
 #google_translate_element .goog-te-gadget {
   font-size: 0;
   color: transparent;
@@ -173,16 +178,6 @@ h2 {
 #google_translate_element .goog-te-combo:focus {
   outline: none;
   border-color: var(--primary);
-}
-
-/* Prevent Google Translate's top bar from pushing the sticky header down */
-body {
-  top: 0 !important;
-}
-
-iframe.goog-te-banner-frame,
-iframe.VIpgJd-ZVi9od-ORHb-OEVmcd {
-  display: none !important;
 }
 
 /* Forms */
@@ -217,7 +212,7 @@ textarea:focus {
 }
 
 textarea {
-  min-height: 120px;
+  min-height: 110px;
   resize: vertical;
 }
 
@@ -225,7 +220,7 @@ textarea {
   color: var(--red);
   font-size: 0.9rem;
   font-weight: 600;
-  margin-bottom: 14px;
+  margin: 12px 0;
 }
 
 /* Buttons */
@@ -244,6 +239,12 @@ textarea {
   font-weight: 600;
   cursor: pointer;
   min-height: 48px;
+}
+
+.btn-small {
+  min-height: auto;
+  padding: 8px 14px;
+  font-size: 0.85rem;
 }
 
 .btn-primary {
@@ -269,6 +270,31 @@ textarea {
   padding: 8px 14px;
   min-height: auto;
   font-size: 0.88rem;
+}
+
+/* Demo Fast-Forward Bar */
+.demo-bar {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  text-align: center;
+}
+
+.btn-demo {
+  background: transparent;
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-demo:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
 /* Survey Controls */
@@ -342,18 +368,20 @@ textarea {
   color: var(--primary-hover);
 }
 
+/* 0 to 5 Scale Grid */
 .scale-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 8px;
 }
 
 .scale-btn {
-  padding: 14px 0;
+  padding: 15px 0;
   border: 1.5px solid var(--border);
   border-radius: 10px;
   background: #fff;
-  font-size: 1rem;
+  color: var(--text);
+  font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -372,7 +400,7 @@ textarea {
   margin-top: 8px;
 }
 
-/* Alerts & Modal */
+/* Alerts & Modals */
 .alert-box {
   background: var(--red-soft);
   border: 1px solid #f0c2c6;
@@ -392,7 +420,7 @@ textarea {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(38, 50, 56, 0.45);
+  background: rgba(38, 50, 56, 0.48);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -406,7 +434,7 @@ textarea {
 
 .modal-card {
   background: #fff;
-  max-width: 460px;
+  max-width: 470px;
   width: 100%;
   border-radius: var(--radius);
   padding: 26px 22px;
@@ -421,6 +449,11 @@ textarea {
   font-size: 0.92rem;
 }
 
+.modal-card.tone-gentle .helpline-box {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
 /* Nurse Dashboard */
 .dashboard-header {
   display: flex;
@@ -429,6 +462,13 @@ textarea {
   align-items: flex-end;
   gap: 14px;
   margin-bottom: 20px;
+}
+
+.dashboard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .filter-group {
@@ -479,7 +519,7 @@ textarea {
 .triage-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
@@ -497,6 +537,22 @@ textarea {
 .pill-amber { background: var(--amber-soft); color: var(--amber); }
 .pill-green { background: var(--green-soft); color: var(--green); }
 
+.intake-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.intake-tag {
+  background: #eef2f5;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
 .metrics-row {
   display: flex;
   flex-wrap: wrap;
@@ -512,12 +568,89 @@ textarea {
   font-weight: 600;
 }
 
+.metric-chip.chip-red {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.metric-chip.chip-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* Flagged Q&A List on Nurse Card */
+.flagged-qa-box {
+  background: #faf9f6;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+.flagged-qa-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.flagged-qa-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.flagged-qa-item {
+  font-size: 0.89rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border-left: 4px solid var(--amber);
+}
+
+.flagged-qa-item.sev-red {
+  border-left-color: var(--red);
+  background: #fff8f8;
+}
+
+.flagged-q {
+  color: var(--muted);
+  display: block;
+  font-size: 0.84rem;
+}
+
+.flagged-a {
+  font-weight: 700;
+  color: var(--text);
+}
+
 .notes-box {
   background: var(--bg);
   padding: 12px;
   border-radius: 10px;
   margin: 10px 0;
   font-size: 0.92rem;
+}
+
+.all-answers-details {
+  margin: 10px 0;
+  font-size: 0.86rem;
+}
+
+.all-answers-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.all-answers-grid {
+  margin-top: 8px;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  background: var(--bg);
+  border-radius: 8px;
 }
 
 .nurse-reply-area {
@@ -535,8 +668,11 @@ textarea {
 }
 
 @media (max-width: 520px) {
-  .language-grid,
   .choice-row {
     grid-template-columns: 1fr;
+  }
+
+  .scale-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
