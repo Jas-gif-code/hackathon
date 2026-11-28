@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postpartum Care Check-In</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🌿</span>
+      <span class="brand-name" data-i18n="appTitle">Postpartum Care</span>
+    </div>
+    <nav class="mode-switch" aria-label="Portal switch">
+      <button id="btn-patient-mode" class="tab-btn active" type="button">Patient</button>
+      <button id="btn-nurse-mode" class="tab-btn" type="button">Nurse Dashboard</button>
+    </nav>
+  </header>
+
+  <div class="disclaimer-bar">
+    Prototype tool — clinical wording and escalation protocols must be reviewed by obstetric and mental health leads before real-world use.
+  </div>
+
+  <!-- ================= PATIENT PORTAL ================= -->
+  <main id="patient-portal" class="container">
+
+<!-- Step 1: Language Picker (Google Auto Translate) -->
+    <section id="screen-language" class="card screen active">
+      <div class="screen-icon" aria-hidden="true">🌐</div>
+      <h1>Welcome</h1>
+      <p class="subtitle">
+        Choose your preferred language below. Everything on this page will translate automatically.
+      </p>
+
+      <div class="translate-wrapper">
+        <label for="google_translate_element" class="translate-label">Select Language</label>
+        <div id="google_translate_element"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-lang-continue" class="btn btn-primary" type="button">
+          Continue
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: Account Creation -->
+    <section id="screen-account" class="card screen">
+      <div class="screen-icon" aria-hidden="true">🔐</div>
+      <h1 data-i18n="accountHeading">Create Your Account</h1>
+      <p class="subtitle" data-i18n="accountSub">
+        Your nurse will send follow-up replies directly to this email.
+      </p>
+
+      <form id="account-form" novalidate>
+        <div class="form-group">
+          <label for="email" data-i18n="emailLabel">Email Address</label>
+          <input id="email" type="email" required placeholder="you@example.com" autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label for="password" data-i18n="passwordLabel">Password</label>
+          <input id="password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password" data-i18n="confirmPasswordLabel">Retype Password</label>
+          <input id="confirm-password" type="password" required minlength="6" placeholder="Retype your password" autocomplete="new-password" />
+        </div>
+
+        <p id="account-error" class="error-text" role="alert" hidden></p>
+
+        <div class="btn-row">
+          <button id="btn-back-lang" class="btn btn-secondary" type="button" data-i18n="back">Back</button>
+          <button class="btn btn-primary" type="submit" data-i18n="continue">Continue</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 3: Guided One-Question-at-a-Time Survey -->
+    <section id="screen-survey" class="card screen">
+      <div class="progress-header">
+        <span id="section-badge" class="badge">Section 1</span>
+        <span id="step-counter" class="step-text">1 / 1</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="question-symbol" class="question-symbol" aria-hidden="true">🩺</div>
+      <h2 id="question-text" class="question-text"></h2>
+      <p id="question-helper" class="helper-text"></p>
+
+      <div id="question-input-area" class="input-area"></div>
+      <p id="survey-error" class="error-text" role="alert" hidden></p>
+
+      <div class="btn-row">
+        <button id="btn-prev-q" class="btn btn-secondary" type="button" data-i18n="back">Back</button>
+        <button id="btn-next-q" class="btn btn-primary" type="button" data-i18n="next">Next</button>
+      </div>
+    </section>
+
+    <!-- Step 4: Completion / Automated Reassurance -->
+    <section id="screen-complete" class="card screen">
+      <div id="complete-icon" class="screen-icon" aria-hidden="true">💚</div>
+      <h1 id="complete-title">Thank You for Checking In</h1>
+      <p id="complete-message" class="subtitle"></p>
+
+      <div id="complete-alert-box" class="alert-box" hidden>
+        <strong>Please reach out for immediate support:</strong>
+        <p>For your safety, please contact your clinician, local postpartum helpline, or emergency services right away. Your nurse team has also flagged your check-in as top priority.</p>
+      </div>
+
+      <div class="summary-preview">
+        <h3>What happens next</h3>
+        <p>A medical practitioner will review your check-in and send any follow-up report directly to <strong id="confirm-email"></strong>.</p>
+      </div>
+
+      <button id="btn-start-over" class="btn btn-secondary" type="button">Start New Check-In</button>
+    </section>
+  </main>
+
+  <!-- Calm Red-Flag Safety Modal -->
+  <div id="safety-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="safety-modal-title">
+    <div class="modal-card">
+      <div class="screen-icon" aria-hidden="true">🤝</div>
+      <h2 id="safety-modal-title">Your Safety Comes First</h2>
+      <p id="safety-modal-text">
+        Thank you for sharing this with us. Based on your answer, it would be in your best safety to contact a clinician, your maternity unit, or a local crisis/helpline right away.
+      </p>
+      <div class="helpline-box">
+        <p><strong>Emergency:</strong> Call 911 (or your local emergency number)</p>
+        <p><strong>24/7 Support:</strong> Call or text 988 (Suicide Crisis Helpline) or contact your on-call obstetric clinic</p>
+      </div>
+      <button id="btn-close-modal" class="btn btn-primary" type="button">
+        I Understand — Continue Sharing With My Nurse
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= NURSE TRIAGE DASHBOARD ================= -->
+  <main id="nurse-portal" class="container wide" hidden>
+    <section class="dashboard-header">
+      <div>
+        <h1>Nurse Triage Queue</h1>
+        <p class="subtitle">Sorted automatically by urgency (Red / Urgent on top).</p>
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="red" type="button">🔴 Red / Urgent</button>
+        <button class="filter-btn" data-filter="amber" type="button">🟡 Follow-Up</button>
+        <button class="filter-btn" data-filter="green" type="button">🟢 Routine</button>
+      </div>
+    </section>
+
+    <div id="triage-list" class="triage-list"></div>
+  </main>
+  <script>
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: "en",
+          autoDisplay: false
+        },
+        "google_translate_element"
+      );
+    }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+  
