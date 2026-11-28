@@ -1,7 +1,25 @@
 /* ==========================================================================
-   1. HARDCODED DEMO QUEUE + REST-READY API ADAPTER
+   1. INLINE SVG ICON LIBRARY (Clean, consistent health-tech iconography)
    ========================================================================== */
-const STORAGE_KEY = "postpartum_triage_submissions_v2";
+const ICONS = {
+  birth: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>`,
+  medical: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.5-7.5-10A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 7.5 3.3c0 5.5-7.5 10-7.5 10Z"/></svg>`,
+  calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M7 14v4M12 10v8M17 6v12"/></svg>`,
+  mind: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.4 4.8 3.5 6v2.5A1.5 1.5 0 0 0 10 20h4a1.5 1.5 0 0 0 1.5-1.5V16c2.1-1.2 3.5-3.4 3.5-6a7 7 0 0 0-7-7Z"/></svg>`,
+  pen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.5 8.5 8 9.5 4.5-1 8-4.5 8-9.5V7l-8-4Z"/><path d="M12 8v4M12 16h.01"/></svg>`,
+  leaf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg>`
+};
+
+/* ==========================================================================
+   2. HARDCODED DEMO QUEUE + REST-READY API ADAPTER
+   ========================================================================== */
+const STORAGE_KEY = "postpartum_triage_submissions_v3";
+
+const GREEN_AUTO_REPLY_TEXT =
+  "Automated Care Reply: Thank you for checking in today. Everything in your responses looks reassuring right now, and you are doing a wonderful job. Even though no urgent issues were detected, a postpartum nurse will still review your check-in to make sure you remain well supported.";
 
 function getSeedSubmissions() {
   const now = Date.now();
@@ -10,29 +28,33 @@ function getSeedSubmissions() {
       id: "demo_red_1",
       email: "amara.patel@example.com",
       language: "en",
-      createdAt: new Date(now - 18 * 60 * 1000).toISOString(),
+      createdAt: new Date(now - 14 * 60 * 1000).toISOString(),
       priority: "red",
       intake: {
         deliveryType: "C-section",
         feedingMethod: "Breastfeeding / Pumping",
         weeksPostpartum: "Under 2 weeks"
       },
-      redFlags: ["Fever ≥ 38°C / 100.4°F or chills", "Heavy postpartum bleeding", "High pain reported (4/5)"],
-      amberFlags: ["Possible C-section wound infection signs", "Elevated EPDS score (11/30)"],
+      redFlags: [
+        "Heavy postpartum bleeding",
+        "Fever ≥ 38°C / 100.4°F or chills",
+        "High pain reported (4/5)"
+      ],
+      amberFlags: ["Possible C-section incision infection signs", "Elevated EPDS score (11/30)"],
       scores: { pain: 4, healing: 2, epds: 11, gad7: 6 },
       flaggedItems: [
-        {
-          question: "Do you have a fever (38°C / 100.4°F or higher), chills, or feel unusually unwell?",
-          answer: "Yes",
-          severity: "red"
-        },
         {
           question: "Is your bleeding heavier than what you were told to expect?",
           answer: "Yes",
           severity: "red"
         },
         {
-          question: "How much physical pain or discomfort are you feeling today? (0–5)",
+          question: "Do you have a fever (38°C / 100.4°F or higher), chills, or feel unusually unwell?",
+          answer: "Yes",
+          severity: "red"
+        },
+        {
+          question: "How is your body feeling? Any pain or discomfort today? (0–5)",
           answer: "4 / 5",
           severity: "red"
         },
@@ -42,7 +64,7 @@ function getSeedSubmissions() {
           severity: "amber"
         },
         {
-          question: "EPDS #7: I have been so unhappy that I have had difficulty sleeping",
+          question: "EPDS #7: In the past 7 days, I have been so unhappy that I have had difficulty sleeping",
           answer: "Yes, sometimes (2/3)",
           severity: "amber"
         }
@@ -51,25 +73,27 @@ function getSeedSubmissions() {
         { question: "Delivery type", answer: "C-section" },
         { question: "Feeding method", answer: "Breastfeeding / Pumping" },
         { question: "Time since birth", answer: "Under 2 weeks" },
-        { question: "Fever or chills", answer: "Yes" },
+        { question: "C-section incision signs", answer: "Yes" },
         { question: "Heavy bleeding", answer: "Yes" },
+        { question: "Fever or chills", answer: "Yes" },
         { question: "Pain scale (0–5)", answer: "4 / 5" },
         { question: "Healing scale (0–5)", answer: "2 / 5" }
       ],
       writtenNotes: {
-        woundDetails: "The left side of my C-section scar feels warm and looks pink since last night.",
-        homeDays: "Feeling exhausted and having chills even under two blankets.",
+        woundDetails: "The left edge of my C-section scar feels warm and looks pink since last night.",
+        homeDays: "Feeling very tired with chills even under blankets.",
         hospitalThoughts: ""
       },
       summary:
-        "Urgent flags: Fever ≥ 38°C / 100.4°F or chills, Heavy postpartum bleeding, High pain reported (4/5). Follow-up items: Possible C-section wound infection signs, Elevated EPDS score (11/30).",
+        "Urgent flags: Heavy postpartum bleeding, Fever ≥ 38°C / 100.4°F or chills, High pain reported (4/5). Follow-up items: Possible C-section incision infection signs, Elevated EPDS score (11/30).",
+      appointment: null,
       nurseReplies: []
     },
     {
       id: "demo_amber_2",
       email: "sophie.tremblay@example.com",
       language: "fr",
-      createdAt: new Date(now - 52 * 60 * 1000).toISOString(),
+      createdAt: new Date(now - 48 * 60 * 1000).toISOString(),
       priority: "amber",
       intake: {
         deliveryType: "Vaginal (natural) birth",
@@ -81,27 +105,19 @@ function getSeedSubmissions() {
         "Not eating or drinking regularly",
         "Needs follow-up appointment booked",
         "Low healing rating (2/5)",
-        "Elevated GAD-7 anxiety score (11/21)"
+        "Elevated GAD-7 anxiety score (7)"
       ],
-      scores: { pain: 3, healing: 2, epds: 8, gad7: 11 },
+      scores: { pain: 3, healing: 2, epds: 8, gad7: 7 },
       flaggedItems: [
-        {
-          question: "Are you eating and drinking regularly?",
-          answer: "No",
-          severity: "amber"
-        },
+        { question: "Are you eating and drinking regularly?", answer: "No", severity: "amber" },
         {
           question: "Do you have the follow-up appointments you need (such as your 6-week check)?",
           answer: "No",
           severity: "amber"
         },
+        { question: "How is your overall healing going? (0–5)", answer: "2 / 5", severity: "amber" },
         {
-          question: "How is your overall healing going? (0–5)",
-          answer: "2 / 5",
-          severity: "amber"
-        },
-        {
-          question: "GAD-7: Not being able to stop or control worrying",
+          question: "GAD-7: Over the last 2 weeks, how often have you not been able to stop or control worrying?",
           answer: "More than half the days (2/3)",
           severity: "amber"
         }
@@ -111,23 +127,25 @@ function getSeedSubmissions() {
         { question: "Feeding method", answer: "Combination" },
         { question: "Time since birth", answer: "2 to 6 weeks" },
         { question: "Eating & drinking regularly", answer: "No" },
+        { question: "Follow-up appointment booked", answer: "No" },
         { question: "Pain scale (0–5)", answer: "3 / 5" },
         { question: "Healing scale (0–5)", answer: "2 / 5" }
       ],
       writtenNotes: {
         woundDetails: "",
-        homeDays: "Hard to find time to eat while baby cluster feeds, and I keep worrying if I am doing everything right.",
-        hospitalThoughts: "Discharge felt a little rushed so I forgot to book my 6-week visit."
+        homeDays: "Hard to find time to eat during cluster feeds, and I keep worrying if I am doing everything right.",
+        hospitalThoughts: "Discharge felt rushed so I forgot to book my 6-week visit."
       },
       summary:
-        "Follow-up items: Not eating or drinking regularly, Needs follow-up appointment booked, Low healing rating (2/5), Elevated GAD-7 anxiety score (11/21).",
+        "Follow-up items: Not eating or drinking regularly, Needs follow-up appointment booked, Low healing rating (2/5), Elevated GAD-7 anxiety score (7).",
+      appointment: null,
       nurseReplies: []
     },
     {
       id: "demo_green_3",
       email: "maya.chen@example.com",
       language: "en",
-      createdAt: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+      createdAt: new Date(now - 95 * 60 * 1000).toISOString(),
       priority: "green",
       intake: {
         deliveryType: "Vaginal (natural) birth",
@@ -136,7 +154,7 @@ function getSeedSubmissions() {
       },
       redFlags: [],
       amberFlags: [],
-      scores: { pain: 1, healing: 5, epds: 3, gad7: 2 },
+      scores: { pain: 1, healing: 5, epds: 3, gad7: 1 },
       flaggedItems: [],
       allAnswers: [
         { question: "Delivery type", answer: "Vaginal (natural) birth" },
@@ -147,15 +165,17 @@ function getSeedSubmissions() {
       ],
       writtenNotes: {
         woundDetails: "",
-        homeDays: "Sleeping in shifts with my partner has helped a lot. Feeling much stronger this week.",
-        hospitalThoughts: "The nurses were very kind and supportive."
+        homeDays: "Sleeping in shifts with my partner has helped a lot. Feeling steadier each day.",
+        hospitalThoughts: "The maternity nurses were so reassuring."
       },
       summary: "No physical or emotional warning flags detected; routine recovery check-in.",
+      appointment: null,
       nurseReplies: [
         {
-          text: "So glad to hear you are resting well and healing smoothly! Keep up the great work and we will see you at your 6-week check-in.",
+          text: GREEN_AUTO_REPLY_TEXT,
           sentTo: "maya.chen@example.com",
-          sentAt: new Date(now - 45 * 60 * 1000).toISOString()
+          sentAt: new Date(now - 95 * 60 * 1000).toISOString(),
+          isAutomated: true
         }
       ]
     }
@@ -220,12 +240,30 @@ const api = {
       target.nurseReplies.push({
         text: replyText,
         sentTo: target.email,
-        sentAt: new Date().toISOString()
+        sentAt: new Date().toISOString(),
+        isAutomated: false
       });
     }
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
     return { ok: true, submission: target };
+  },
+
+  async bookHospitalAppointment(submissionId, booking) {
+    // Future: POST /api/submissions/:id/appointments
+    const all = loadStore();
+    const target = all.find((item) => item.id === submissionId);
+    if (!target) return { ok: false };
+
+    const refId = `HOSP-OB-${Math.floor(1000 + Math.random() * 9000)}`;
+    target.appointment = {
+      refId,
+      ...booking,
+      bookedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    return { ok: true, appointment: target.appointment };
   },
 
   async resetDemoData() {
@@ -236,7 +274,7 @@ const api = {
 };
 
 /* ==========================================================================
-   2. ADAPTIVE SURVEY DEFINITION (Intake + Branching + 0-5 + Full 10-Item EPDS)
+   3. ADAPTIVE SURVEY DEFINITION (Milestone-Tagged for Smart Skip)
    ========================================================================== */
 const GAD7_OPTIONS = [
   { label: "Not at all", value: 0 },
@@ -246,14 +284,16 @@ const GAD7_OPTIONS = [
 ];
 
 const SURVEY_QUESTIONS = [
-  // --- SECTION 1: PATIENT INTAKE (Drives adaptive branching) ---
+  // --- SECTION 1: INTAKE (Drives adaptive branching) ---
   {
     id: "delivery_type",
-    section: "Section 1 • About Your Birth",
+    section: "Section 1 • Birth Profile",
     type: "choice",
-    symbol: "👶",
+    icon: "birth",
+    milestone: true,
+    milestoneName: "Birth Type",
     text: "How did you give birth?",
-    helper: "We tailor your recovery questions based on your birth experience.",
+    helper: "Your choice tailors the physical recovery questions that follow.",
     options: [
       { label: "C-section", value: "csection" },
       { label: "Vaginal (natural) birth", value: "vaginal" }
@@ -261,11 +301,11 @@ const SURVEY_QUESTIONS = [
   },
   {
     id: "feeding_method",
-    section: "Section 1 • About Your Birth",
+    section: "Section 1 • Birth Profile",
     type: "choice",
-    symbol: "🍼",
+    icon: "birth",
     text: "How are you currently feeding your baby?",
-    helper: "This helps us only ask feeding and breast-care questions that apply to you.",
+    helper: "Helps us include breast-care questions only if they apply to you.",
     options: [
       { label: "Breastfeeding / Pumping", value: "breast" },
       { label: "Formula", value: "formula" },
@@ -274,9 +314,9 @@ const SURVEY_QUESTIONS = [
   },
   {
     id: "weeks_postpartum",
-    section: "Section 1 • About Your Birth",
+    section: "Section 1 • Birth Profile",
     type: "choice",
-    symbol: "🗓️",
+    icon: "calendar",
     text: "How long ago did you give birth?",
     helper: "",
     options: [
@@ -286,23 +326,52 @@ const SURVEY_QUESTIONS = [
     ]
   },
 
-  // --- SECTION 2: YES / NO PHYSICAL RECOVERY & SAFETY BRANCHING ---
+  // --- SECTION 2: BRANCHING RECOVERY & SAFETY PROMPTS ---
   {
-    id: "fever",
-    section: "Section 2 • Physical Recovery",
+    // Branch Milestone A: Shown ONLY for C-section
+    id: "csection_wound",
+    section: "Section 2 • C-Section Recovery Branch",
     type: "yesno",
-    symbol: "🌡️",
-    text: "Do you have a fever (38°C / 100.4°F or higher), chills, or feel unusually unwell?",
-    helper: "A fever of 38°C (100.4°F) or higher needs prompt medical attention.",
-    redFlagOn: "yes",
-    alertType: "physical",
-    flagLabel: "Fever ≥ 38°C / 100.4°F or chills"
+    icon: "medical",
+    milestone: true,
+    milestoneName: "C-Section Branch",
+    text: "Does your C-section incision show redness, heat, swelling, pus, or a bad smell?",
+    helper: "Tailored question shown because you selected C-section.",
+    amberFlagOn: "yes",
+    flagLabel: "Possible C-section incision infection signs",
+    condition: (answers) => answers.delivery_type === "csection"
+  },
+  {
+    // Branch Milestone B: Shown ONLY for Vaginal birth
+    id: "vaginal_stitches",
+    section: "Section 2 • Vaginal Recovery Branch",
+    type: "yesno",
+    icon: "medical",
+    milestone: true,
+    milestoneName: "Vaginal Recovery Branch",
+    text: "If you have vaginal stitches or tearing, are you noticing swelling, heat, pus, or a bad smell?",
+    helper: "Tailored question shown because you selected vaginal birth.",
+    amberFlagOn: "yes",
+    flagLabel: "Possible vaginal stitch/tear infection signs",
+    condition: (answers) => answers.delivery_type === "vaginal"
+  },
+  {
+    id: "wound_details",
+    section: "Section 2 • Healing Follow-Up",
+    type: "text",
+    icon: "pen",
+    text: "Tell us briefly what you notice about your incision or stitches.",
+    helper: "Helps your nurse review your healing right away.",
+    condition: (answers) =>
+      answers.csection_wound === "yes" || answers.vaginal_stitches === "yes"
   },
   {
     id: "heavy_bleeding",
-    section: "Section 2 • Physical Recovery",
+    section: "Section 2 • Physical Safety Check",
     type: "yesno",
-    symbol: "🩸",
+    icon: "shield",
+    milestone: true,
+    milestoneName: "Bleeding Safety Prompt",
     text: "Is your bleeding heavier than what you were told to expect?",
     helper: "For example, soaking through a pad in an hour or passing large clots.",
     redFlagOn: "yes",
@@ -310,58 +379,33 @@ const SURVEY_QUESTIONS = [
     flagLabel: "Heavy postpartum bleeding"
   },
   {
-    id: "urgent_neuro_cardio",
-    section: "Section 2 • Physical Recovery",
+    id: "fever",
+    section: "Section 2 • Physical Safety Check",
     type: "yesno",
-    symbol: "🫀",
+    icon: "medical",
+    text: "Do you have a fever (38°C / 100.4°F or higher), chills, or feel unusually unwell?",
+    helper: "A fever of 38°C (100.4°F) or higher needs prompt medical review.",
+    redFlagOn: "yes",
+    alertType: "physical",
+    flagLabel: "Fever ≥ 38°C / 100.4°F or chills"
+  },
+  {
+    id: "urgent_neuro_cardio",
+    section: "Section 2 • Physical Safety Check",
+    type: "yesno",
+    icon: "heart",
     text: "Are you experiencing chest pain, trouble breathing, seizures, or a severe headache with vision changes?",
-    helper: "Answer Yes if any of these apply right now.",
+    helper: "Select Yes if any of these apply right now.",
     redFlagOn: "yes",
     alertType: "physical",
     flagLabel: "Chest pain / breathing trouble / seizure / severe headache"
   },
   {
-    // Branch: Only shown for C-section patients
-    id: "csection_wound",
-    section: "Section 2 • C-Section Recovery",
-    type: "yesno",
-    symbol: "🩹",
-    text: "Does your C-section incision show redness, heat, swelling, pus, or a bad smell?",
-    helper: "This question is shown because you had a C-section.",
-    amberFlagOn: "yes",
-    flagLabel: "Possible C-section incision infection signs",
-    condition: (answers) => answers.delivery_type === "csection"
-  },
-  {
-    // Branch: Only shown for Vaginal birth patients
-    id: "vaginal_stitches",
-    section: "Section 2 • Physical Recovery",
-    type: "yesno",
-    symbol: "🩹",
-    text: "If you have vaginal stitches or tearing, are you noticing increased swelling, heat, pus, or a bad smell?",
-    helper: "Select No if you had no stitches or everything feels normal.",
-    amberFlagOn: "yes",
-    flagLabel: "Possible vaginal stitch/tear infection signs",
-    condition: (answers) => answers.delivery_type === "vaginal"
-  },
-  {
-    // Branch: Only shown if either wound/stitch check is Yes
-    id: "wound_details",
-    section: "Section 2 • Healing Follow-Up",
-    type: "text",
-    symbol: "📝",
-    text: "Tell us briefly what you notice about your incision or stitches.",
-    helper: "This helps your nurse prepare the right guidance for you.",
-    condition: (answers) =>
-      answers.csection_wound === "yes" || answers.vaginal_stitches === "yes"
-  },
-  {
-    // Branch: Only shown if Breastfeeding or Combination feeding
     id: "breast_health",
-    section: "Section 2 • Breast & Feeding Check",
+    section: "Section 2 • Feeding Branch",
     type: "yesno",
-    symbol: "🤱",
-    text: "Are you having severe breast pain, hard red wedges/lumps, or cracked/bleeding nipples?",
+    icon: "heart",
+    text: "Are you having severe breast pain, hard red lumps, or cracked/bleeding nipples?",
     helper: "Shown because you are breastfeeding or pumping.",
     amberFlagOn: "yes",
     flagLabel: "Breast pain / possible mastitis signs",
@@ -370,9 +414,9 @@ const SURVEY_QUESTIONS = [
   },
   {
     id: "mobility_rest",
-    section: "Section 2 • Physical Recovery",
+    section: "Section 2 • Daily Recovery",
     type: "yesno",
-    symbol: "🚶‍♀️",
+    icon: "medical",
     text: "Are you able to move around, climb stairs, lift, and get enough rest?",
     helper: "",
     amberFlagOn: "no",
@@ -380,9 +424,9 @@ const SURVEY_QUESTIONS = [
   },
   {
     id: "eating_drinking",
-    section: "Section 2 • Physical Recovery",
+    section: "Section 2 • Daily Recovery",
     type: "yesno",
-    symbol: "🥗",
+    icon: "medical",
     text: "Are you eating and drinking regularly?",
     helper: "",
     amberFlagOn: "no",
@@ -390,9 +434,11 @@ const SURVEY_QUESTIONS = [
   },
   {
     id: "followup_booked",
-    section: "Section 2 • Physical Recovery",
+    section: "Section 2 • Follow-Up Care",
     type: "yesno",
-    symbol: "📅",
+    icon: "calendar",
+    milestone: true,
+    milestoneName: "Follow-Up Check",
     text: "Do you have the follow-up appointments you need (such as your 6-week check or earlier)?",
     helper: "",
     amberFlagOn: "no",
@@ -402,7 +448,9 @@ const SURVEY_QUESTIONS = [
     id: "followup_help",
     section: "Section 2 • Follow-Up Support",
     type: "yesno",
-    symbol: "🤝",
+    icon: "calendar",
+    milestone: true,
+    milestoneName: "Gentle Reminder Prompt",
     text: "Would you like your nurse to help coordinate your follow-up appointment?",
     helper: "",
     gentleReminderOn: "no",
@@ -414,7 +462,9 @@ const SURVEY_QUESTIONS = [
     id: "pain_scale",
     section: "Section 3 • Comfort Scale (0–5)",
     type: "scale",
-    symbol: "💛",
+    icon: "scale",
+    milestone: true,
+    milestoneName: "0–5 Pain Scale",
     text: "How is your body feeling? Any pain or discomfort today?",
     helper: "0 means no pain at all, 5 means severe pain.",
     minLabel: "0 • No pain",
@@ -424,9 +474,9 @@ const SURVEY_QUESTIONS = [
     id: "healing_scale",
     section: "Section 3 • Comfort Scale (0–5)",
     type: "scale",
-    symbol: "🌱",
+    icon: "scale",
     text: "How is your overall healing going?",
-    helper: "0 means struggling a lot, 5 means healing very comfortably.",
+    helper: "0 means struggling a lot, 5 means healing comfortably.",
     minLabel: "0 • Struggling",
     maxLabel: "5 • Healing well"
   },
@@ -437,9 +487,9 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 1/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "🌤️",
+    icon: "mind",
     text: "In the past 7 days, I have been able to laugh and see the funny side of things:",
-    helper: "Choose the answer that comes closest to how you have felt in the past 7 days.",
+    helper: "Choose the answer closest to how you have felt in the past 7 days.",
     options: [
       { label: "As much as I always could", value: 0 },
       { label: "Not quite so much now", value: 1 },
@@ -452,7 +502,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 2/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "🌤️",
+    icon: "mind",
     text: "In the past 7 days, I have looked forward with enjoyment to things:",
     helper: "",
     options: [
@@ -467,7 +517,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 3/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "💭",
+    icon: "mind",
     text: "In the past 7 days, I have blamed myself unnecessarily when things went wrong:",
     helper: "",
     options: [
@@ -482,7 +532,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 4/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "💭",
+    icon: "mind",
     text: "In the past 7 days, I have been anxious or worried for no good reason:",
     helper: "",
     options: [
@@ -497,7 +547,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 5/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "💭",
+    icon: "mind",
     text: "In the past 7 days, I have felt scared or panicky for no very good reason:",
     helper: "",
     options: [
@@ -512,7 +562,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 6/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "🌊",
+    icon: "mind",
     text: "In the past 7 days, things have been getting on top of me:",
     helper: "",
     options: [
@@ -527,7 +577,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 7/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "🌙",
+    icon: "mind",
     text: "In the past 7 days, I have been so unhappy that I have had difficulty sleeping:",
     helper: "",
     options: [
@@ -542,7 +592,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 8/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "🌧️",
+    icon: "mind",
     text: "In the past 7 days, I have felt sad or miserable:",
     helper: "",
     options: [
@@ -557,7 +607,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 9/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "🌧️",
+    icon: "mind",
     text: "In the past 7 days, I have been so unhappy that I have been crying:",
     helper: "",
     options: [
@@ -572,7 +622,9 @@ const SURVEY_QUESTIONS = [
     section: "Section 4 • Emotional Well-Being (EPDS 10/10)",
     type: "choice",
     scaleGroup: "epds",
-    symbol: "🫂",
+    icon: "heart",
+    milestone: true,
+    milestoneName: "EPDS #10 Safety Prompt",
     text: "In the past 7 days, the thought of harming myself has occurred to me:",
     helper: "Please answer honestly—there is zero judgment, only compassionate support.",
     options: [
@@ -592,7 +644,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 5 • Anxiety Check-In (GAD-7)",
     type: "choice",
     scaleGroup: "gad7",
-    symbol: "🌊",
+    icon: "mind",
     text: "Over the last 2 weeks, how often have you felt nervous, anxious, or on edge?",
     helper: "",
     options: GAD7_OPTIONS
@@ -602,7 +654,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 5 • Anxiety Check-In (GAD-7)",
     type: "choice",
     scaleGroup: "gad7",
-    symbol: "🌀",
+    icon: "mind",
     text: "Over the last 2 weeks, how often have you not been able to stop or control worrying?",
     helper: "",
     options: GAD7_OPTIONS
@@ -612,7 +664,7 @@ const SURVEY_QUESTIONS = [
     section: "Section 5 • Anxiety Check-In (GAD-7)",
     type: "choice",
     scaleGroup: "gad7",
-    symbol: "😮‍💨",
+    icon: "mind",
     text: "Over the last 2 weeks, how often have you had trouble relaxing?",
     helper: "",
     options: GAD7_OPTIONS
@@ -623,7 +675,9 @@ const SURVEY_QUESTIONS = [
     id: "written_home",
     section: "Final Step • In Your Own Words",
     type: "text",
-    symbol: "✍️",
+    icon: "pen",
+    milestone: true,
+    milestoneName: "Written Reflection",
     text: "How have the first few days at home been for you? What has been the hardest part so far?",
     helper: "Write as much or as little as you feel comfortable sharing.",
     optional: true
@@ -632,7 +686,7 @@ const SURVEY_QUESTIONS = [
     id: "written_hospital",
     section: "Final Step • In Your Own Words",
     type: "text",
-    symbol: "💬",
+    icon: "pen",
     text: "Looking back at your time in hospital, is there anything you're still thinking about—good or bad?",
     helper: "Anything else you want your nurse to know can go here too.",
     optional: true
@@ -640,7 +694,7 @@ const SURVEY_QUESTIONS = [
 ];
 
 /* ==========================================================================
-   3. APPLICATION STATE & HELPERS
+   4. STATE & HELPERS
    ========================================================================== */
 const state = {
   language: "en",
@@ -648,17 +702,15 @@ const state = {
   currentIndex: 0,
   answers: {},
   shownModalFor: new Set(),
-  nurseFilter: "all"
+  nurseFilter: "all",
+  expandedIds: new Set()
 };
 
 const $ = (id) => document.getElementById(id);
 
 function onClick(id, handler) {
   const el = $(id);
-  if (!el) {
-    console.warn(`Missing element #${id} in index.html`);
-    return;
-  }
+  if (!el) return;
   el.addEventListener("click", handler);
 }
 
@@ -666,6 +718,15 @@ function showScreen(screenId) {
   document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
   const target = $(screenId);
   if (target) target.classList.add("active");
+}
+
+function switchPortal(mode) {
+  const isPatient = mode === "patient";
+  $("btn-patient-mode").classList.toggle("active", isPatient);
+  $("btn-nurse-mode").classList.toggle("active", !isPatient);
+  $("patient-portal").hidden = !isPatient;
+  $("nurse-portal").hidden = isPatient;
+  if (!isPatient) renderNurseDashboard();
 }
 
 function getActiveQuestions() {
@@ -686,6 +747,16 @@ function escapeHtml(str) {
     .replaceAll("'", "&#39;");
 }
 
+function showToast(message) {
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
+    toast.hidden = true;
+  }, 3200);
+}
+
 function formatAnswerLabel(question, rawValue) {
   if (rawValue === undefined || rawValue === "") return "";
   if (question.type === "yesno") return rawValue === "yes" ? "Yes" : "No";
@@ -699,41 +770,54 @@ function formatAnswerLabel(question, rawValue) {
   return String(rawValue);
 }
 
+function getSafeDefaultForQuestion(q) {
+  if (q.id === "delivery_type") return "csection";
+  if (q.id === "feeding_method") return "breast";
+  if (q.id === "weeks_postpartum") return "Under 2 weeks";
+  if (q.type === "yesno") return q.amberFlagOn === "no" ? "yes" : "no";
+  if (q.type === "scale") return q.id === "pain_scale" ? 1 : 5;
+  if (q.type === "choice") {
+    const zeroOpt = q.options.find((o) => o.value === 0);
+    return zeroOpt ? zeroOpt.value : q.options[0].value;
+  }
+  return "";
+}
+
 /* ==========================================================================
-   4. CONTEXT-AWARE MODALS (Physical vs. Mental Health vs. Gentle Reminder)
+   5. CONTEXT-AWARE SAFETY & GENTLE REMINDER MODALS
    ========================================================================== */
 function openContextModal(type) {
   const card = $("safety-modal-card");
   card.className = "modal-card";
 
   if (type === "physical") {
-    $("safety-modal-icon").textContent = "🩺";
+    $("safety-modal-icon").innerHTML = ICONS.shield;
     $("safety-modal-title").textContent = "Please Seek Prompt Medical Care";
     $("safety-modal-text").textContent =
       "Thank you for letting us know. Based on the physical symptom you reported, it is in your best safety to speak with a doctor, midwife, or maternity triage nurse right away.";
     $("safety-helpline-box").innerHTML = `
-      <p><strong>Immediate Emergency:</strong> Call <strong>911</strong> or go to the nearest emergency room</p>
-      <p><strong>Maternity Unit / Nurse Line:</strong> Contact your obstetric clinic or provincial health advice line (e.g., <strong>811</strong>)</p>
+      <p><strong>Immediate Emergency:</strong> Call <strong>911</strong> or visit the nearest emergency department.</p>
+      <p><strong>Maternity Unit / Nurse Line:</strong> Call your obstetric clinic or provincial health advice line (<strong>811</strong>).</p>
     `;
     $("btn-close-modal").textContent = "I Understand — Continue Check-In";
   } else if (type === "mental_health") {
-    $("safety-modal-icon").textContent = "🫂";
-    $("safety-modal-title").textContent = "You Don't Have to Carry This Alone";
+    $("safety-modal-icon").innerHTML = ICONS.heart;
+    $("safety-modal-title").textContent = "You Do Not Have to Carry This Alone";
     $("safety-modal-text").textContent =
-      "Thank you for trusting us with how you are feeling. Your safety matters deeply—please reach out to someone who can support you right now.";
+      "Thank you for trusting us with how you are feeling. Your safety matters deeply—please reach out to compassionate support right now.";
     $("safety-helpline-box").innerHTML = `
-      <p><strong>24/7 Suicide Crisis Helpline:</strong> Call or text <strong>988</strong> (free, confidential)</p>
-      <p><strong>Immediate Danger:</strong> Call <strong>911</strong> or reach out to your clinician or a trusted loved one</p>
+      <p><strong>24/7 Suicide Crisis Helpline:</strong> Call or text <strong>988</strong> (free, confidential).</p>
+      <p><strong>Immediate Danger:</strong> Call <strong>911</strong> or contact your clinician or a trusted person near you.</p>
     `;
     $("btn-close-modal").textContent = "I Understand — Continue Sharing With My Nurse";
   } else if (type === "gentle_reminder") {
     card.classList.add("tone-gentle");
-    $("safety-modal-icon").textContent = "🌿";
-    $("safety-modal-title").textContent = "A Gentle Reminder for Your Care";
+    $("safety-modal-icon").innerHTML = ICONS.leaf;
+    $("safety-modal-title").textContent = "A Gentle Reminder About Check-Ins";
     $("safety-modal-text").textContent =
-      "That is completely okay—there is no pressure right now. Whenever you feel ready, keeping up with regular postpartum check-ins (like your 6-week visit) is a helpful way to make sure your body and mind are recovering smoothly, even when things feel fine.";
+      "That is completely okay—there is no pressure right now. Whenever you feel ready, routine postpartum check-ins (like your 6-week visit) are a gentle way to make sure your body and mind are healing smoothly, even when everything feels fine.";
     $("safety-helpline-box").innerHTML = `
-      <p>Your care team is always happy to check in at your own pace whenever you decide the time feels right.</p>
+      <p>Your care team is always here whenever you decide the time feels right.</p>
     `;
     $("btn-close-modal").textContent = "Got It — Continue";
   }
@@ -762,8 +846,15 @@ function checkImmediatePrompt(question, value) {
 }
 
 /* ==========================================================================
-   5. SURVEY RENDERING & DEMO FAST-FORWARD
+   6. SURVEY RENDERING & SMART SKIP-TO-KEY-STEP
    ========================================================================== */
+function findNextMilestoneIndex(activeQuestions, fromIndex) {
+  for (let i = fromIndex + 1; i < activeQuestions.length; i++) {
+    if (activeQuestions[i].milestone) return i;
+  }
+  return -1;
+}
+
 function renderCurrentQuestion() {
   const active = getActiveQuestions();
   if (state.currentIndex >= active.length) {
@@ -775,14 +866,13 @@ function renderCurrentQuestion() {
   $("step-counter").textContent = `${state.currentIndex + 1} / ${active.length}`;
   $("progress-fill").style.width = `${((state.currentIndex + 1) / active.length) * 100}%`;
 
-  $("question-symbol").textContent = q.symbol;
+  $("question-icon-wrap").innerHTML = ICONS[q.icon] || ICONS.medical;
   $("question-text").textContent = q.text;
   $("question-helper").textContent = q.helper || "";
   $("survey-error").hidden = true;
 
   const container = $("question-input-area");
   container.innerHTML = "";
-
   const currentVal = state.answers[q.id];
 
   if (q.type === "yesno") {
@@ -790,13 +880,13 @@ function renderCurrentQuestion() {
     row.className = "choice-row";
 
     [
-      { label: "Yes", value: "yes", icon: "✅" },
-      { label: "No", value: "no", icon: "➖" }
+      { label: "Yes", value: "yes" },
+      { label: "No", value: "no" }
     ].forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `choice-btn ${currentVal === opt.value ? "selected" : ""}`;
-      btn.innerHTML = `<span>${opt.icon}</span><span>${opt.label}</span>`;
+      btn.innerHTML = `<span>${opt.label}</span><span class="choice-radio" aria-hidden="true"></span>`;
       btn.addEventListener("click", () => {
         state.answers[q.id] = opt.value;
         checkImmediatePrompt(q, opt.value);
@@ -831,7 +921,7 @@ function renderCurrentQuestion() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `choice-btn ${currentVal === opt.value ? "selected" : ""}`;
-      btn.textContent = opt.label;
+      btn.innerHTML = `<span>${escapeHtml(opt.label)}</span><span class="choice-radio" aria-hidden="true"></span>`;
       btn.addEventListener("click", () => {
         state.answers[q.id] = opt.value;
         checkImmediatePrompt(q, opt.value);
@@ -854,42 +944,55 @@ function renderCurrentQuestion() {
   $("btn-next-q").textContent =
     state.currentIndex === active.length - 1 ? "Submit Check-In" : "Next";
 
-  // Hide Demo Fast-Forward once we reach the final written reflection step
-  $("btn-demo-fill").hidden = q.id === "written_home" || q.id === "written_hospital";
+  // Update the compact "Skip to Key Step" button label based on the next active milestone
+  const nextMilestoneIdx = findNextMilestoneIndex(active, state.currentIndex);
+  const skipBtn = $("btn-skip-milestone");
+  if (nextMilestoneIdx !== -1) {
+    skipBtn.hidden = false;
+    $("skip-milestone-label").textContent =
+      `Skip to ${active[nextMilestoneIdx].milestoneName || "Key Step"}`;
+  } else {
+    skipBtn.hidden = true;
+  }
 }
 
-function demoFastForward() {
-  // Preserve every answer clicked live; fill only remaining unanswered items
-  if (!state.answers.delivery_type) state.answers.delivery_type = "csection";
-  if (!state.answers.feeding_method) state.answers.feeding_method = "breast";
-  if (!state.answers.weeks_postpartum) state.answers.weeks_postpartum = "Under 2 weeks";
+function skipToNextMilestone() {
+  let active = getActiveQuestions();
+  const currentQ = active[state.currentIndex];
 
-  const active = getActiveQuestions();
-  active.forEach((q) => {
-    if (state.answers[q.id] !== undefined && state.answers[q.id] !== "") return;
-    if (q.id === "written_home" || q.id === "written_hospital") return;
+  // If current question isn't answered yet, assign a safe default so branching resolves cleanly
+  if (!currentQ.optional && (state.answers[currentQ.id] === undefined || state.answers[currentQ.id] === "")) {
+    state.answers[currentQ.id] = getSafeDefaultForQuestion(currentQ);
+  }
 
-    if (q.type === "yesno") {
-      // Safe defaults for unanswered yes/no checks
-      if (q.amberFlagOn === "no") state.answers[q.id] = "yes";
-      else state.answers[q.id] = "no";
-    } else if (q.type === "scale") {
-      state.answers[q.id] = q.id === "pain_scale" ? 2 : 4;
-    } else if (q.type === "choice") {
-      // Safe low-score default (0) for EPDS/GAD-7 items not clicked during demo
-      const zeroOpt = q.options.find((o) => o.value === 0);
-      state.answers[q.id] = zeroOpt ? zeroOpt.value : q.options[0].value;
+  // Re-evaluate active questions because current answer may have unlocked a branch
+  active = getActiveQuestions();
+  let cursor = active.findIndex((q) => q.id === currentQ.id);
+  if (cursor < 0) cursor = state.currentIndex;
+
+  // Step forward filling safe defaults until we hit the next active milestone
+  let i = cursor + 1;
+  while (i < active.length) {
+    const q = active[i];
+    if (q.milestone) {
+      state.currentIndex = i;
+      renderCurrentQuestion();
+      return;
     }
-  });
+    if (!q.optional && (state.answers[q.id] === undefined || state.answers[q.id] === "")) {
+      state.answers[q.id] = getSafeDefaultForQuestion(q);
+      // Re-evaluate in case an intermediate default unlocked/hid a branch
+      active = getActiveQuestions();
+    }
+    i++;
+  }
 
-  const updatedActive = getActiveQuestions();
-  const writtenIdx = updatedActive.findIndex((q) => q.id === "written_home");
-  state.currentIndex = writtenIdx >= 0 ? writtenIdx : updatedActive.length - 1;
+  state.currentIndex = active.length - 1;
   renderCurrentQuestion();
 }
 
 /* ==========================================================================
-   6. TRIAGE SCORING, FLAGGED Q&A EXTRACTION & SUMMARY BUILDER
+   7. TRIAGE EVALUATION & AUTOMATED GREEN REPLY
    ========================================================================== */
 function evaluateSubmission() {
   const redFlags = [];
@@ -946,7 +1049,6 @@ function evaluateSubmission() {
     }
   }
 
-  // 0-5 Scale Scoring
   const pain = Number(state.answers.pain_scale ?? 0);
   const healing = Number(state.answers.healing_scale ?? 5);
 
@@ -984,7 +1086,6 @@ function evaluateSubmission() {
     });
   }
 
-  // Full 10-item EPDS Thresholds (max 30)
   if (epdsScore >= 13) {
     redFlags.push(`High EPDS score (${epdsScore}/30)`);
     hasMentalRed = true;
@@ -992,7 +1093,6 @@ function evaluateSubmission() {
     amberFlags.push(`Elevated EPDS score (${epdsScore}/30)`);
   }
 
-  // GAD-7 Thresholds
   if (gad7Score >= 5) {
     amberFlags.push(`Elevated GAD-7 score (${gad7Score})`);
   }
@@ -1017,18 +1117,33 @@ function evaluateSubmission() {
       ? "Combination"
       : "Formula";
 
+  const nowIso = new Date().toISOString();
+
+  // Automated comforting reply for green (no-issue) submissions
+  const initialReplies =
+    priority === "green"
+      ? [
+          {
+            text: GREEN_AUTO_REPLY_TEXT,
+            sentTo: state.patientEmail,
+            sentAt: nowIso,
+            isAutomated: true
+          }
+        ]
+      : [];
+
   return {
     id: `sub_${Date.now()}`,
     email: state.patientEmail,
     language: getSelectedLanguage(),
-    createdAt: new Date().toISOString(),
+    createdAt: nowIso,
     priority,
     hasPhysicalRed,
     hasMentalRed,
     intake: {
       deliveryType: deliveryLabel,
       feedingMethod: feedingLabel,
-      weeksPostpartum: state.answers.weeks_postpartum || "Not specified"
+      weeksPostpartum: state.answers.weeks_postpartum || "Under 2 weeks"
     },
     redFlags,
     amberFlags,
@@ -1041,7 +1156,8 @@ function evaluateSubmission() {
       hospitalThoughts: state.answers.written_hospital || ""
     },
     summary: summaryParts.join(" "),
-    nurseReplies: []
+    appointment: null,
+    nurseReplies: initialReplies
   };
 }
 
@@ -1049,13 +1165,19 @@ async function finishSurvey() {
   const submission = evaluateSubmission();
   await api.submitSurvey(submission);
 
+  // Auto-expand the newly submitted patient when jumping to Nurse Dashboard
+  state.expandedIds.add(submission.id);
+
   $("confirm-email").textContent = submission.email;
+  const badge = $("complete-badge");
+  badge.className = "complete-status-pill";
 
   if (submission.priority === "red") {
-    $("complete-icon").textContent = "🤝";
-    $("complete-title").textContent = "We Have Prioritized Your Check-In";
+    badge.classList.add("pill-urgent");
+    badge.textContent = "Top Priority • Nurse Alerted";
+    $("complete-title").textContent = "We have prioritized your check-in";
     $("complete-message").textContent =
-      "You did the right thing by sharing how you feel. Your nurse has been alerted at top priority.";
+      "Thank you for sharing honestly. Your nurse team has received your check-in at the top of the urgent queue.";
 
     if (submission.hasMentalRed && !submission.hasPhysicalRed) {
       $("complete-alert-body").textContent =
@@ -1068,100 +1190,180 @@ async function finishSurvey() {
         "Please contact your clinician, call 911 for urgent physical symptoms, or call/text 988 for immediate emotional support.";
     }
     $("complete-alert-box").hidden = false;
+    $("auto-reply-card").hidden = true;
   } else if (submission.priority === "amber") {
-    $("complete-icon").textContent = "💛";
-    $("complete-title").textContent = "Thank You — Your Nurse Will Follow Up";
+    badge.classList.add("pill-amber");
+    badge.textContent = "Follow-Up Queued";
+    $("complete-title").textContent = "Thank you — your nurse will follow up";
     $("complete-message").textContent =
-      "We heard you and flagged a few items for your nurse to check in on with you soon.";
+      "We heard you and highlighted a few items for your nurse to check in on with you soon.";
     $("complete-alert-box").hidden = true;
+    $("auto-reply-card").hidden = true;
   } else {
-    $("complete-icon").textContent = "💚";
-    $("complete-title").textContent = "You're Doing Great — We Hear You";
+    badge.textContent = "Routine Check-In • Auto-Reply Sent";
+    $("complete-title").textContent = "You are doing great — we hear you";
     $("complete-message").textContent =
-      "Everything in your check-in looks reassuring right now. Even so, a medical practitioner will still review your answers to make sure you are in proper care.";
+      "Your check-in shows no warning flags right now. We have sent an automated reassurance note to your email below.";
     $("complete-alert-box").hidden = true;
+    $("auto-reply-text").textContent = GREEN_AUTO_REPLY_TEXT;
+    $("auto-reply-card").hidden = false;
   }
 
   showScreen("screen-complete");
 }
 
 /* ==========================================================================
-   7. NURSE DASHBOARD RENDERING (With Flagged Q&A Drilldown)
+   8. COMPACT ACCORDION NURSE DASHBOARD & URGENT HOSPITAL BOOKING
    ========================================================================== */
+function openAppointmentModal(item) {
+  $("appt-submission-id").value = item.id;
+  $("appt-patient-email").textContent = item.email;
+  $("appt-patient-profile").textContent = item.intake
+    ? `${item.intake.deliveryType} • ${item.intake.weeksPostpartum}`
+    : "Postpartum patient";
+  $("appt-patient-lang").textContent = item.language.toUpperCase();
+
+  // Default smart urgency & slot
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric"
+  });
+  $("appt-urgency").value =
+    item.priority === "red"
+      ? "Urgent — Same-Day (Within 2 Hours)"
+      : "Priority — Within 24 Hours";
+  $("appt-slot").value =
+    item.priority === "red"
+      ? `Today (${todayLabel}) — Next Available Urgent OB Triage Slot`
+      : `Tomorrow — Morning Postpartum Clinic Slot`;
+
+  const briefLines = [
+    `Priority: ${item.priority.toUpperCase()}`,
+    `Profile: ${item.intake?.deliveryType || "N/A"} | Feeding: ${item.intake?.feedingMethod || "N/A"} | Stage: ${item.intake?.weeksPostpartum || "N/A"}`,
+    `Scores: Pain ${item.scores.pain}/5, Healing ${item.scores.healing}/5, EPDS ${item.scores.epds}/30, GAD-7 ${item.scores.gad7}`,
+    `Summary: ${item.summary}`
+  ];
+  if (item.writtenNotes?.woundDetails) {
+    briefLines.push(`Wound Note: ${item.writtenNotes.woundDetails}`);
+  }
+  if (item.writtenNotes?.homeDays) {
+    briefLines.push(`Patient Note: ${item.writtenNotes.homeDays}`);
+  }
+
+  $("appt-clinical-summary").value = briefLines.join("\n");
+  $("appointment-modal").hidden = false;
+}
+
 async function renderNurseDashboard() {
-  const list = $("triage-list");
   const queue = await api.getTriageQueue();
+
+  // Render KPI summary strip
+  const redCount = queue.filter((i) => i.priority === "red").length;
+  const amberCount = queue.filter((i) => i.priority === "amber").length;
+  const greenCount = queue.filter((i) => i.priority === "green").length;
+  const bookedCount = queue.filter((i) => Boolean(i.appointment)).length;
+
+  $("kpi-strip").innerHTML = `
+    <div class="kpi-card kpi-red">
+      <div class="kpi-label">Urgent / Red</div>
+      <div class="kpi-value notranslate">${redCount}</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-label">Follow-Up</div>
+      <div class="kpi-value notranslate">${amberCount}</div>
+    </div>
+    <div class="kpi-card kpi-green">
+      <div class="kpi-label">Routine</div>
+      <div class="kpi-value notranslate">${greenCount}</div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Hospital Bookings</div>
+      <div class="kpi-value notranslate">${bookedCount}</div>
+    </div>
+  `;
+
+  const list = $("triage-list");
   const filtered =
     state.nurseFilter === "all"
       ? queue
       : queue.filter((item) => item.priority === state.nurseFilter);
 
   if (filtered.length === 0) {
-    list.innerHTML = `<div class="card"><p class="subtitle">No patient submissions match this priority filter.</p></div>`;
+    list.innerHTML = `<div class="card"><p class="subtitle" style="margin-bottom:0">No patients match this priority filter.</p></div>`;
     return;
   }
 
   list.innerHTML = "";
   filtered.forEach((item) => {
+    const isOpen = state.expandedIds.has(item.id);
     const card = document.createElement("article");
-    card.className = `triage-card priority-${item.priority}`;
+    card.className = `triage-accordion priority-${item.priority} ${isOpen ? "is-open" : ""}`;
 
     const pillLabel =
       item.priority === "red"
-        ? "Red • Urgent"
+        ? "Urgent"
         : item.priority === "amber"
-        ? "Amber • Follow-Up"
-        : "Green • Routine";
+        ? "Follow-Up"
+        : "Routine";
 
     const painChipClass = item.scores.pain >= 4 ? "chip-red" : item.scores.pain === 3 ? "chip-amber" : "";
     const healChipClass = item.scores.healing <= 1 ? "chip-red" : item.scores.healing === 2 ? "chip-amber" : "";
     const epdsChipClass = item.scores.epds >= 13 ? "chip-red" : item.scores.epds >= 10 ? "chip-amber" : "";
-    const gadChipClass = item.scores.gad7 >= 5 ? "chip-amber" : "";
 
-    const intakeHtml = item.intake
-      ? `
-        <div class="intake-tags">
-          <span class="intake-tag">${escapeHtml(item.intake.deliveryType)}</span>
-          <span class="intake-tag">${escapeHtml(item.intake.feedingMethod)}</span>
-          <span class="intake-tag">${escapeHtml(item.intake.weeksPostpartum)}</span>
-        </div>`
-      : "";
+    const hasAutoReply = item.nurseReplies.some((r) => r.isAutomated);
+    const hasManualReply = item.nurseReplies.some((r) => !r.isAutomated);
+
+    const statusBadgesHtml = [
+      item.appointment
+        ? `<span class="status-badge badge-booked notranslate">Booked #${escapeHtml(item.appointment.refId)}</span>`
+        : "",
+      hasManualReply ? `<span class="status-badge badge-replied">Nurse Replied</span>` : "",
+      !hasManualReply && hasAutoReply
+        ? `<span class="status-badge badge-autoreply">Auto-Reply Sent</span>`
+        : ""
+    ].join("");
 
     const flaggedQaHtml =
       item.flaggedItems && item.flaggedItems.length > 0
         ? `
-          <div class="flagged-qa-box">
-            <div class="flagged-qa-title">Questions & Answers Requiring Nurse Review (${item.flaggedItems.length})</div>
+          <div class="panel-block">
+            <div class="panel-label">Questions &amp; Answers Requiring Review (${item.flaggedItems.length})</div>
             <ul class="flagged-qa-list">
               ${item.flaggedItems
                 .map(
                   (qa) => `
                 <li class="flagged-qa-item sev-${qa.severity}">
                   <span class="flagged-q">${escapeHtml(qa.question)}</span>
-                  <span class="flagged-a">Patient answered: ${escapeHtml(qa.answer)}</span>
+                  <span class="flagged-a">Answered: ${escapeHtml(qa.answer)}</span>
                 </li>`
                 )
                 .join("")}
             </ul>
           </div>`
-        : "";
+        : `
+          <div class="panel-block">
+            <div class="panel-label">Clinical Flags</div>
+            <p style="font-size:0.86rem; color:var(--muted);">No concerning flags or low-scoring answers detected.</p>
+          </div>`;
 
-    const notesHtml = [
-      item.writtenNotes.woundDetails &&
-        `<p><strong>Wound / stitches note:</strong> ${escapeHtml(item.writtenNotes.woundDetails)}</p>`,
-      item.writtenNotes.homeDays &&
+    const notesParts = [
+      item.writtenNotes?.woundDetails &&
+        `<p><strong>Incision / stitches:</strong> ${escapeHtml(item.writtenNotes.woundDetails)}</p>`,
+      item.writtenNotes?.homeDays &&
         `<p><strong>First days at home:</strong> ${escapeHtml(item.writtenNotes.homeDays)}</p>`,
-      item.writtenNotes.hospitalThoughts &&
+      item.writtenNotes?.hospitalThoughts &&
         `<p><strong>Hospital reflections:</strong> ${escapeHtml(item.writtenNotes.hospitalThoughts)}</p>`
-    ]
-      .filter(Boolean)
-      .join("");
+    ].filter(Boolean);
+
+    const notesHtml = notesParts.length
+      ? `<div class="panel-block"><div class="panel-label">Patient Written Notes</div><div style="font-size:0.86rem; display:grid; gap:6px;">${notesParts.join("")}</div></div>`
+      : "";
 
     const allAnswersHtml =
       item.allAnswers && item.allAnswers.length > 0
         ? `
           <details class="all-answers-details">
-            <summary>View full submitted responses (${item.allAnswers.length})</summary>
+            <summary>Inspect all submitted responses (${item.allAnswers.length})</summary>
             <div class="all-answers-grid">
               ${item.allAnswers
                 .map(
@@ -1173,90 +1375,154 @@ async function renderNurseDashboard() {
           </details>`
         : "";
 
+    const bookedBannerHtml = item.appointment
+      ? `
+        <div class="booked-banner">
+          <strong>Hospital Appointment Confirmed (<span class="notranslate">${escapeHtml(item.appointment.refId)}</span>)</strong>
+          <div>${escapeHtml(item.appointment.hospital)} &bull; ${escapeHtml(item.appointment.urgency)}</div>
+          <div>Slot: ${escapeHtml(item.appointment.slot)}</div>
+        </div>`
+      : "";
+
     const repliesHtml = item.nurseReplies
       .map(
-        (r) =>
-          `<div class="sent-reply"><strong>Sent to <span class="notranslate">${escapeHtml(r.sentTo)}</span>:</strong> ${escapeHtml(r.text)}</div>`
+        (r) => `
+          <div class="sent-reply ${r.isAutomated ? "is-auto" : ""}">
+            <span class="reply-tag">${r.isAutomated ? "Automated Reassurance" : "Nurse Care Report"}</span>
+            <div><strong>To <span class="notranslate">${escapeHtml(r.sentTo)}</span>:</strong> ${escapeHtml(r.text)}</div>
+          </div>`
       )
       .join("");
 
     card.innerHTML = `
-      <div class="triage-top">
-        <div>
-          <strong class="notranslate">${escapeHtml(item.email)}</strong>
-          <div class="step-text">${new Date(item.createdAt).toLocaleString()} • Lang: ${item.language.toUpperCase()}</div>
-          ${intakeHtml}
+      <button class="triage-summary-btn" type="button" aria-expanded="${isOpen}" data-toggle="${item.id}">
+        <div class="summary-identity">
+          <div class="summary-email-line">
+            <span class="summary-email notranslate">${escapeHtml(item.email)}</span>
+            <span class="mini-chip notranslate">${item.language.toUpperCase()}</span>
+          </div>
+          <div class="summary-meta">
+            ${escapeHtml(item.intake?.deliveryType || "Postpartum")} &bull;
+            ${escapeHtml(item.intake?.weeksPostpartum || "")} &bull;
+            ${new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          </div>
         </div>
-        <span class="priority-pill pill-${item.priority}">${pillLabel}</span>
-      </div>
 
-      <p><strong>Auto-Summary:</strong> ${escapeHtml(item.summary)}</p>
-
-      <div class="metrics-row">
-        <span class="metric-chip ${painChipClass}">Pain: ${item.scores.pain}/5</span>
-        <span class="metric-chip ${healChipClass}">Healing: ${item.scores.healing}/5</span>
-        <span class="metric-chip ${epdsChipClass}">EPDS: ${item.scores.epds}/30</span>
-        <span class="metric-chip ${gadChipClass}">GAD-7: ${item.scores.gad7}</span>
-      </div>
-
-      ${flaggedQaHtml}
-      ${notesHtml ? `<div class="notes-box">${notesHtml}</div>` : ""}
-      ${allAnswersHtml}
-
-      <div class="nurse-reply-area">
-        <label for="reply-${item.id}">Reply / Care Report (emailed to patient)</label>
-        <textarea id="reply-${item.id}" rows="2" placeholder="Write follow-up guidance for ${escapeHtml(item.email)}..."></textarea>
-        <div class="btn-row" style="margin-top: 10px;">
-          ${
-            item.priority !== "red"
-              ? `<button class="btn btn-danger-outline" data-escalate="${item.id}" type="button">Escalate to Red</button>`
-              : "<span></span>"
-          }
-          <button class="btn btn-primary" data-reply="${item.id}" type="button" style="flex: 0 1 auto;">Send Report to Patient Email</button>
+        <div class="summary-scores">
+          <span class="mini-chip ${painChipClass} notranslate">Pain ${item.scores.pain}/5</span>
+          <span class="mini-chip ${healChipClass} notranslate">Heal ${item.scores.healing}/5</span>
+          <span class="mini-chip ${epdsChipClass} notranslate">EPDS ${item.scores.epds}/30</span>
+          ${item.flaggedItems.length ? `<span class="mini-chip ${item.priority === "red" ? "chip-red" : "chip-amber"}">${item.flaggedItems.length} flags</span>` : ""}
         </div>
-        ${repliesHtml}
+
+        <div class="summary-status-col">
+          ${statusBadgesHtml}
+          <span class="priority-pill pill-${item.priority}">${pillLabel}</span>
+        </div>
+
+        <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      <div class="triage-body">
+        <div class="expanded-top-strip">
+          <div class="intake-tags">
+            <span class="intake-tag">${escapeHtml(item.intake?.deliveryType || "N/A")}</span>
+            <span class="intake-tag">${escapeHtml(item.intake?.feedingMethod || "N/A")}</span>
+            <span class="intake-tag">${escapeHtml(item.intake?.weeksPostpartum || "N/A")}</span>
+          </div>
+
+          <div class="quick-nurse-actions">
+            ${
+              item.priority !== "red"
+                ? `<button class="btn btn-danger-outline" data-escalate="${item.id}" type="button">Escalate to Urgent</button>`
+                : ""
+            }
+            <button class="btn btn-urgent-book" data-book="${item.id}" type="button">
+              ${item.appointment ? "Update Hospital Booking" : "Book Urgent Hospital Appointment"}
+            </button>
+          </div>
+        </div>
+
+        <div class="expanded-grid">
+          <div>
+            <div class="panel-block">
+              <div class="panel-label">Auto-Generated Clinical Summary</div>
+              <p style="font-size:0.89rem;">${escapeHtml(item.summary)}</p>
+              ${allAnswersHtml}
+            </div>
+            ${flaggedQaHtml}
+            ${notesHtml}
+          </div>
+
+          <div>
+            ${bookedBannerHtml}
+            <div class="panel-block">
+              <div class="panel-label">Send Care Report to Patient Email</div>
+              <textarea id="reply-${item.id}" rows="3" placeholder="Write follow-up guidance to send to ${escapeHtml(item.email)}..."></textarea>
+              <div class="btn-row" style="margin-top:10px;">
+                <button class="btn btn-primary btn-small" data-reply="${item.id}" type="button">
+                  Send Report to Patient Email
+                </button>
+              </div>
+              ${repliesHtml}
+            </div>
+          </div>
+        </div>
       </div>
     `;
 
     list.appendChild(card);
   });
 
+  // Wire Accordion Toggles
+  list.querySelectorAll("[data-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-toggle");
+      if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+      else state.expandedIds.add(id);
+      renderNurseDashboard();
+    });
+  });
+
+  // Wire Urgent Hospital Booking Modal
+  list.querySelectorAll("[data-book]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-book");
+      const target = queue.find((item) => item.id === id);
+      if (target) openAppointmentModal(target);
+    });
+  });
+
+  // Wire Escalate
+  list.querySelectorAll("[data-escalate]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.getAttribute("data-escalate");
+      await api.sendNurseReply(id, "", true);
+      showToast("Patient escalated to Urgent / Red priority.");
+      renderNurseDashboard();
+    });
+  });
+
+  // Wire Nurse Email Reply
   list.querySelectorAll("[data-reply]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const id = btn.getAttribute("data-reply");
       const text = $(`reply-${id}`).value.trim();
       if (!text) return;
       await api.sendNurseReply(id, text, false);
-      renderNurseDashboard();
-    });
-  });
-
-  list.querySelectorAll("[data-escalate]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.getAttribute("data-escalate");
-      await api.sendNurseReply(id, "", true);
+      showToast("Care report emailed to patient.");
       renderNurseDashboard();
     });
   });
 }
 
 /* ==========================================================================
-   8. EVENT LISTENERS
+   9. EVENT LISTENERS
    ========================================================================== */
-onClick("btn-patient-mode", () => {
-  $("btn-patient-mode").classList.add("active");
-  $("btn-nurse-mode").classList.remove("active");
-  $("patient-portal").hidden = false;
-  $("nurse-portal").hidden = true;
-});
-
-onClick("btn-nurse-mode", () => {
-  $("btn-nurse-mode").classList.add("active");
-  $("btn-patient-mode").classList.remove("active");
-  $("patient-portal").hidden = true;
-  $("nurse-portal").hidden = false;
-  renderNurseDashboard();
-});
+onClick("btn-patient-mode", () => switchPortal("patient"));
+onClick("btn-nurse-mode", () => switchPortal("nurse"));
 
 onClick("btn-lang-continue", () => {
   state.language = getSelectedLanguage();
@@ -1264,6 +1530,25 @@ onClick("btn-lang-continue", () => {
 });
 
 onClick("btn-back-lang", () => showScreen("screen-language"));
+
+// Quick Demo Login (One-click bypass for pitch demo)
+onClick("btn-quick-login", async () => {
+  const demoEmail = `claire.demo@example.com`;
+  $("email").value = demoEmail;
+  $("password").value = "demo1234";
+  $("confirm-password").value = "demo1234";
+
+  state.patientEmail = demoEmail;
+  state.language = getSelectedLanguage();
+  state.currentIndex = 0;
+  state.answers = {};
+  state.shownModalFor.clear();
+
+  await api.registerPatient({ email: demoEmail, password: "demo1234", language: state.language });
+  renderCurrentQuestion();
+  showScreen("screen-survey");
+  showToast("Signed in as claire.demo@example.com");
+});
 
 const accountForm = $("account-form");
 if (accountForm) {
@@ -1292,6 +1577,7 @@ if (accountForm) {
 
     errorEl.hidden = true;
     state.patientEmail = email;
+    state.language = getSelectedLanguage();
     state.currentIndex = 0;
     state.answers = {};
     state.shownModalFor.clear();
@@ -1328,7 +1614,7 @@ onClick("btn-next-q", () => {
   }
 });
 
-onClick("btn-demo-fill", demoFastForward);
+onClick("btn-skip-milestone", skipToNextMilestone);
 
 onClick("btn-close-modal", () => {
   $("safety-modal").hidden = true;
@@ -1342,10 +1628,45 @@ onClick("btn-start-over", () => {
   showScreen("screen-language");
 });
 
+onClick("btn-view-in-dashboard", () => switchPortal("nurse"));
+
 onClick("btn-reset-demo", async () => {
+  state.expandedIds.clear();
   await api.resetDemoData();
   renderNurseDashboard();
+  showToast("Demo triage queue reset.");
 });
+
+// Appointment Booking Modal Controls
+function closeAppointmentModal() {
+  $("appointment-modal").hidden = true;
+}
+
+onClick("btn-cancel-appt", closeAppointmentModal);
+onClick("btn-close-appt-x", closeAppointmentModal);
+
+const apptForm = $("appointment-form");
+if (apptForm) {
+  apptForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const submissionId = $("appt-submission-id").value;
+    const payload = {
+      hospital: $("appt-hospital").value,
+      urgency: $("appt-urgency").value,
+      slot: $("appt-slot").value.trim(),
+      nurseName: $("appt-nurse").value.trim(),
+      clinicalSummary: $("appt-clinical-summary").value.trim()
+    };
+
+    const res = await api.bookHospitalAppointment(submissionId, payload);
+    closeAppointmentModal();
+    if (res.ok) {
+      state.expandedIds.add(submissionId);
+      renderNurseDashboard();
+      showToast(`Urgent appointment dispatched to hospital (${res.appointment.refId}).`);
+    }
+  });
+}
 
 document.querySelectorAll(".filter-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
