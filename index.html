@@ -8,13 +8,17 @@
 </head>
 <body>
   <header class="wp-header">
-    <div class="wp-brand">
-      <strong class="notranslate">CareVeyor</strong>
-      <span>Postpartum Care &amp; Triage</span>
+    <div class="wp-brand-row">
+      <div class="wp-brand">
+        <strong class="notranslate">CareVeyor</strong>
+        <span>Postpartum Care &amp; Triage</span>
+      </div>
+      <button id="btn-qr-open" class="btn btn-sm" type="button">Phone QR Code</button>
     </div>
     <nav class="wp-nav">
       <button id="btn-patient-mode" class="active" type="button">Patient Check-In</button>
       <button id="btn-nurse-mode" type="button">Nurse Dashboard</button>
+      <button id="btn-email-mode" type="button">Patient Emails</button>
     </nav>
   </header>
 
@@ -34,7 +38,7 @@
   <!-- ================= PATIENT PORTAL ================= -->
   <main id="patient-portal" class="wrap">
 
-    <!-- Step 1: Language Picker -->
+    <!-- Step 1: Language Picker + Manual Step-by-Step Guide -->
     <section id="screen-language" class="box screen active">
       <div class="top-left-admin">
         <button id="btn-admin-toggle" class="btn-admin-small" type="button">Admin</button>
@@ -42,13 +46,36 @@
       <h1>Welcome to <span class="notranslate">CareVeyor</span></h1>
       <p class="muted">Select your language below to translate this check-in automatically.</p>
 
+      <!-- Step-by-Step Patient Guide (Manual Click-Through) -->
+      <div class="walkthrough-box" aria-label="How to use CareVeyor guide">
+        <div class="walkthrough-head">
+          <strong>How This Check-In Works (Easy 4-Step Guide)</strong>
+          <span id="walk-step-tag" class="tag" style="margin:0;">Step 1 of 4</span>
+        </div>
+        <div class="walkthrough-stage">
+          <div class="mini-phone">
+            <div class="phone-notch"></div>
+            <div id="walk-screen" class="phone-screen"></div>
+          </div>
+          <div class="walk-caption">
+            <h3 id="walk-title"></h3>
+            <p id="walk-desc" class="muted" style="margin-bottom:10px;"></p>
+            <div class="walk-controls">
+              <button id="btn-walk-prev" class="btn btn-sm" type="button">&laquo; Previous</button>
+              <div id="walk-dots" class="walk-dots"></div>
+              <button id="btn-walk-next" class="btn btn-sm btn-primary" type="button">Next Step &raquo;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="field-box">
-        <label for="google_translate_element">Choose Language</label>
+        <label for="google_translate_element">Choose Your Language</label>
         <div id="google_translate_element"></div>
       </div>
 
       <div class="actions">
-        <button id="btn-lang-continue" class="btn btn-primary" type="button">Continue</button>
+        <button id="btn-lang-continue" class="btn btn-primary full-btn" type="button">Continue</button>
       </div>
     </section>
 
@@ -59,13 +86,13 @@
 
       <form id="account-form" novalidate>
         <label for="email">Email Address</label>
-        <input id="email" type="email" required placeholder="you@example.com" />
+        <input id="email" type="email" required placeholder="you@example.com" autocomplete="email" />
 
         <label for="password">Password</label>
-        <input id="password" type="password" required minlength="6" placeholder="At least 6 characters" />
+        <input id="password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
 
         <label for="confirm-password">Retype Password</label>
-        <input id="confirm-password" type="password" required minlength="6" placeholder="Retype your password" />
+        <input id="confirm-password" type="password" required minlength="6" placeholder="Retype your password" autocomplete="new-password" />
 
         <p id="account-error" class="error" hidden></p>
 
@@ -76,7 +103,7 @@
       </form>
     </section>
 
-    <!-- Step 3: Guided Survey -->
+    <!-- Step 3: Guided One-Question-at-a-Time Survey -->
     <section id="screen-survey" class="box screen">
       <div class="progress-meta">
         <span id="section-badge" class="tag">Section 1</span>
@@ -101,7 +128,7 @@
       </div>
     </section>
 
-    <!-- Step 4: Completion -->
+    <!-- Step 4: Completion + Canada.ca Guide + Comforting Message -->
     <section id="screen-complete" class="box screen">
       <h1 id="complete-title">Thank You for Checking In</h1>
       <p id="complete-message" class="muted"></p>
@@ -117,8 +144,30 @@
       </div>
 
       <div class="field-box">
-        A medical practitioner will still review your check-in and send any follow-up report to
+        A medical practitioner will still review your check-in and send any follow-up report directly to
         <strong id="confirm-email" class="notranslate"></strong>.
+      </div>
+
+      <div class="resource-box">
+        <h3>Helpful All-in-One Postpartum Guide</h3>
+        <p>
+          Looking for trusted guidance at home? The official Public Health Agency of Canada guide includes everything in one place—physical healing, mental and emotional well-being, feeding, sleep, baby care, and where to find extra support whenever you need it.
+        </p>
+        <a
+          class="btn btn-primary"
+          href="https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open Canada.ca Postpartum Health Guide &rarr;
+        </a>
+      </div>
+
+      <div class="comfort-note">
+        <strong>Take a deep breath—you are doing wonderfully.</strong>
+        <p>
+          Caring for a new baby while your own body heals is big, tender work. Please be gentle with yourself, rest whenever you can, and be at ease knowing your care team is right behind you every step of the way.
+        </p>
       </div>
 
       <div class="actions">
@@ -131,7 +180,7 @@
   <main id="nurse-portal" class="wrap wrap-wide" hidden>
     <div class="dash-top">
       <div>
-        <h1>Nurse Triage Queue</h1>
+        <h1>Nurse Triage Dashboard</h1>
         <p class="muted">Sorted by urgency (Red on top). Click any patient row to expand details.</p>
       </div>
       <button id="btn-reset-demo" class="btn btn-sm" type="button">Reset Demo Queue</button>
@@ -139,7 +188,14 @@
 
     <div id="kpi-strip" class="kpi-strip"></div>
 
-    <div class="filter-bar">
+    <!-- Dashboard View Tabs: Active Queue | Hospital Bookings | History Backup -->
+    <div class="subtab-bar">
+      <button class="subtab-btn active" data-tab="active" type="button">Active Queue (<span id="cnt-active">0</span>)</button>
+      <button class="subtab-btn" data-tab="bookings" type="button">Hospital Bookings (<span id="cnt-bookings">0</span>)</button>
+      <button class="subtab-btn" data-tab="history" type="button">History / Backup (<span id="cnt-history">0</span>)</button>
+    </div>
+
+    <div id="priority-filter-bar" class="filter-bar">
       <button class="filter-btn active" data-filter="all" type="button">All</button>
       <button class="filter-btn" data-filter="red" type="button">Red / Urgent</button>
       <button class="filter-btn" data-filter="amber" type="button">Follow-Up</button>
@@ -147,6 +203,24 @@
     </div>
 
     <div id="triage-list"></div>
+  </main>
+
+  <!-- ================= PATIENT EMAIL INBOX (DEMO) ================= -->
+  <main id="email-portal" class="wrap wrap-wide" hidden>
+    <div class="dash-top">
+      <div>
+        <h1>Patient Email Inbox (Demo)</h1>
+        <p class="muted">
+          Showcases automated reassurance replies and written nurse reports sent directly to each patient's sign-in email.
+        </p>
+      </div>
+      <div class="email-toolbar">
+        <label for="email-filter" style="margin:0;">Filter by Patient:</label>
+        <select id="email-filter"></select>
+      </div>
+    </div>
+
+    <div id="email-list"></div>
   </main>
 
   <!-- Context-Aware Safety & Gentle Reminder Modal -->
@@ -191,6 +265,23 @@
           <button class="btn btn-danger" type="submit">Submit to Hospital System</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Mobile QR Code Modal -->
+  <div id="qr-modal" class="modal" hidden>
+    <div class="box modal-box" style="text-align:center;">
+      <h2>Open CareVeyor on Phone</h2>
+      <p class="muted">Scan with your phone camera (on the same Wi-Fi/hotspot, or paste a Cloudflare Tunnel URL below).</p>
+      <img id="qr-img" alt="QR code to open CareVeyor on mobile" width="180" height="180" class="qr-img" />
+      <label for="qr-url-input" style="text-align:left;">Mobile URL</label>
+      <div class="actions" style="margin-top:4px;">
+        <input id="qr-url-input" type="text" class="notranslate" />
+        <button id="btn-qr-update" class="btn btn-sm btn-primary" type="button">Update</button>
+      </div>
+      <div class="actions" style="justify-content:center;">
+        <button id="btn-qr-close" class="btn" type="button">Close</button>
+      </div>
     </div>
   </div>
 
